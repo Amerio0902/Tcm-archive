@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>海外流散中医古籍数字典藏总库 · Overseas TCM Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F9F7F3;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2EFE9;
+      --ink-primary: #18181B;
+      --ink-secondary: #3F3F46;
+      --ink-muted: #52525B;
+      --border-hairline: #E4E1DA;
+      --border-strong: #D4CFC5;
+      --seal-red: #9E2A2B;
+      --seal-red-bg: #FDF2F2;
+      --jade-green: #1E6B52;
+      --jade-green-bg: #ECF7F2;
+      --indigo-scholar: #2B4C7E;
+      --indigo-bg: #EFF4FB;
+      --gold-ochre: #8A5A19;
+      --gold-bg: #FCF6EA;
+      --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-hover: 0 8px 24px rgba(24, 24, 27, 0.08);
+      --shadow-drawer: -12px 0 36px rgba(24, 24, 27, 0.14);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --font-serif: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body { background: var(--bg-canvas); color: var(--ink-primary); font-family: var(--font-sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+    button, select, input { font-family: inherit; }
+    a { color: var(--indigo-scholar); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--ink-primary); outline-offset: 2px; }
+
+    .masthead { background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); position: sticky; top: 0; z-index: 30; }
+    .masthead-inner { max-width: 1440px; margin: 0 auto; padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .seal-mark { width: 40px; height: 40px; border: 1.5px solid var(--seal-red); color: var(--seal-red); font-family: var(--font-serif); font-weight: 700; font-size: 16px; line-height: 1.05; display: grid; place-items: center; border-radius: 4px; background: var(--seal-red-bg); flex-shrink: 0; }
+    .brand-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); letter-spacing: 0.35px; }
+    .masthead-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-muted); }
+    .repo-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--ink-primary); font-weight: 500; background: var(--bg-canvas); }
+    .repo-pill:hover { background: var(--bg-subtle); text-decoration: none; }
+
+    .hero-band { background: var(--bg-surface); border-bottom: 1px solid var(--border-hairline); }
+    .hero-inner { max-width: 1440px; margin: 0 auto; padding: 22px 28px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .kpi-card { background: var(--bg-canvas); border: 1px solid var(--border-hairline); border-radius: var(--radius-sm); padding: 11px 13px; }
+    .kpi-label { font-size: 12px; color: var(--ink-muted); margin-bottom: 3px; }
+    .kpi-value { font-family: var(--font-serif); font-size: 23px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kpi-value.accent-seal { color: var(--seal-red); }
+    .kpi-value.accent-jade { color: var(--jade-green); }
+    .kpi-value.accent-indigo { color: var(--indigo-scholar); }
+
+    .search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .search-box { flex: 1; position: relative; display: flex; align-items: center; }
+    .search-icon { position: absolute; left: 14px; color: var(--ink-muted); pointer-events: none; }
+    .search-input { width: 100%; height: 46px; padding: 0 16px 0 42px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 15px; background: var(--bg-surface); color: var(--ink-primary); }
+    .search-input:focus { border-color: var(--ink-primary); outline: none; }
+    .btn-primary { height: 46px; padding: 0 22px; border: none; border-radius: var(--radius-sm); background: var(--ink-primary); color: #FFFFFF; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+    .btn-primary:hover { background: #27272A; }
+    .btn-ghost { height: 46px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--ink-secondary); font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .btn-ghost:hover { background: var(--bg-subtle); }
+
+    .preset-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-secondary); font-size: 13px; cursor: pointer; transition: all 180ms ease; }
+    .chip:hover { border-color: var(--ink-primary); color: var(--ink-primary); }
+    .chip.active { background: var(--ink-primary); border-color: var(--ink-primary); color: #FFFFFF; }
+    .chip.active-seal { background: var(--seal-red); border-color: var(--seal-red); color: #FFFFFF; }
+    .chip.active-indigo { background: var(--indigo-scholar); border-color: var(--indigo-scholar); color: #FFFFFF; }
+
+    .workspace { max-width: 1440px; margin: 0 auto; padding: 24px 28px 64px; display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .facet-rail { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 18px; position: sticky; top: 88px; }
+    .facet-group { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border-hairline); }
+    .facet-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .facet-title { font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--ink-muted); margin-bottom: 10px; }
+    .facet-select { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--ink-primary); font-size: 13px; cursor: pointer; }
+    .lib-bar-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .lib-bar-item { display: flex; flex-direction: column; gap: 3px; cursor: pointer; padding: 5px 6px; border-radius: 5px; }
+    .lib-bar-item:hover { background: var(--bg-subtle); }
+    .lib-bar-item.selected { background: var(--indigo-bg); }
+    .lib-bar-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-secondary); gap: 8px; }
+    .lib-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lib-bar-num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-primary); }
+    .lib-bar-track { height: 4px; background: var(--bg-subtle); border-radius: 2px; overflow: hidden; }
+    .lib-bar-fill { height: 100%; background: var(--ink-primary); border-radius: 2px; }
+
+    .results-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .results-count { font-size: 14px; color: var(--ink-secondary); }
+    .results-count strong { color: var(--ink-primary); font-variant-numeric: tabular-nums; }
+    .sort-wrap { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-muted); }
+
+    .works-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .work-card { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-card); cursor: pointer; display: flex; flex-direction: column; gap: 10px; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+    .work-card:hover { border-color: var(--ink-primary); box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+    .work-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .work-title { font-family: var(--font-serif); font-size: 18px; font-weight: 700; line-height: 1.35; }
+    .work-author { font-size: 13px; color: var(--ink-muted); margin-top: 3px; }
+    .edition-counter { flex-shrink: 0; padding: 4px 10px; border-radius: var(--radius-sm); background: var(--bg-subtle); font-size: 12px; color: var(--ink-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .edition-counter.multi { background: var(--indigo-bg); color: var(--indigo-scholar); font-weight: 600; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 4px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+    .badge-year { background: var(--bg-subtle); color: var(--ink-secondary); font-variant-numeric: tabular-nums; }
+    .badge-img { background: var(--jade-green-bg); color: var(--jade-green); }
+    .badge-rare { background: var(--seal-red-bg); color: var(--seal-red); }
+    .badge-wenbing { background: var(--indigo-bg); color: var(--indigo-scholar); }
+    .badge-exp { background: var(--gold-bg); color: var(--gold-ochre); }
+    .badge-tier { border: 1px solid var(--border-strong); color: var(--ink-secondary); }
+    .work-insts { font-size: 12.5px; color: var(--ink-muted); border-top: 1px dashed var(--border-hairline); padding-top: 9px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .inst-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-cta { font-size: 12px; font-weight: 500; color: var(--ink-primary); flex-shrink: 0; }
+
+    .pagination { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .page-btn { height: 38px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--ink-primary); font-size: 13px; cursor: pointer; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .page-info { font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(24, 24, 27, 0.42); z-index: 50; display: none; justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer { width: min(760px, 95vw); height: 100vh; background: var(--bg-surface); box-shadow: var(--shadow-drawer); display: flex; flex-direction: column; overflow: hidden; }
+    .drawer-head { padding: 20px 24px; border-bottom: 1px solid var(--border-hairline); display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; background: var(--bg-canvas); }
+    .drawer-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; }
+    .drawer-close { width: 36px; height: 36px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-surface); cursor: pointer; display: grid; place-items: center; flex-shrink: 0; }
+    .drawer-body { padding: 20px 24px 36px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+    .holding-card { border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 16px 18px; background: var(--bg-surface); }
+    .holding-inst { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .holding-orig { font-family: var(--font-serif); font-size: 15px; color: var(--ink-secondary); margin-bottom: 8px; }
+    .meta-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 12.5px; color: var(--ink-muted); margin-bottom: 10px; }
+    .meta-kv strong { color: var(--ink-secondary); font-weight: 500; }
+    .holding-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .link-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 5px; font-size: 12px; font-weight: 500; border: 1px solid var(--border-strong); color: var(--ink-primary); background: var(--bg-canvas); cursor: pointer; }
+    .link-btn:hover { background: var(--bg-subtle); text-decoration: none; }
+    .link-btn.iiif { border-color: var(--jade-green); color: var(--jade-green); background: var(--jade-green-bg); }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 56px 20px; background: var(--bg-surface); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--ink-muted); }
+
+    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .works-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .workspace { grid-template-columns: 1fr; } .facet-rail { position: static; } .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div class="seal-mark" aria-hidden="true">醫籍</div>
+        <div>
+          <div class="brand-title">海外流散中医古籍数字典藏总库</div>
+          <div class="brand-sub">OVERSEAS CHINESE TCM ANCIENT BOOKS ARCHIVE · FRBR WORK-AGGREGATED CATALOG (PRE-1912)</div>
+        </div>
+      </div>
+      <div class="masthead-meta">
+        <span>纯中国刻本/抄本 · 0 日刻本</span>
+        <a class="repo-pill" href="https://github.com/Amerio0902/Tcm-archive" target="_blank" rel="noopener">Tcm-archive ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-band">
+    <div class="hero-inner">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">聚合规范作品 (Works)</div><div class="kpi-value" id="kpiWorks">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">海外馆藏版本 (Holdings)</div><div class="kpi-value" id="kpiHoldings">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">覆盖海外图书馆</div><div class="kpi-value" id="kpiLibs">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">开放全文书影 (多页)</div><div class="kpi-value accent-jade" id="kpiImg">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">奇症怪病专题古籍</div><div class="kpi-value accent-seal" id="kpiRare">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">温病专题古籍</div><div class="kpi-value accent-indigo" id="kpiWenbing">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">300 本分层主实验集</div><div class="kpi-value" id="kpiExp">—</div></div>
+      </div>
+
+      <form class="search-row" id="searchForm">
+        <div class="search-box">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="qInput" class="search-input" type="search" placeholder="检索中文书名、著者、罗马拼音、索书号、温病或奇症怪病词（如：本草綱目、傷寒、溫疫、奇疾）..." aria-label="检索古籍" />
+        </div>
+        <button type="submit" class="btn-primary">检索典藏</button>
+        <button type="button" id="resetBtn" class="btn-ghost">重置筛选</button>
+      </form>
+
+      <div class="preset-chips" role="group" aria-label="快捷专题筛选">
+        <button type="button" class="chip active" data-preset="all">全部规范作品</button>
+        <button type="button" class="chip" data-preset="exp300">300 本论文主实验集</button>
+        <button type="button" class="chip" data-preset="rare">奇症怪病专题</button>
+        <button type="button" class="chip" data-preset="wenbing">温病专题</button>
+        <button type="button" class="chip" data-preset="img">自带开放全文书影</button>
+        <button type="button" class="chip" data-preset="multi">跨馆多版本聚合</button>
+        <button type="button" class="chip" data-preset="ming">宋元明早期珍本</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <aside class="facet-rail" aria-label="多维筛选面板">
+      <div class="facet-group">
+        <div class="facet-title">刊刻朝代区间</div>
+        <select id="eraSelect" class="facet-select" aria-label="刊刻朝代区间">
+          <option value="">全部年代（1912 年前）</option>
+          <option value="song_yuan">宋元刻本 (≤1367)</option>
+          <option value="ming">明代刻本 (1368–1644)</option>
+          <option value="early_qing">清前中期 (1645–1795)</option>
+          <option value="late_qing">清中晚期 (1796–1911)</option>
+          <option value="undated">未纪年古刻/抄本</option>
+        </select>
+      </div>
+      <div class="facet-group">
+        <div class="facet-title">所属大洲与区域</div>
+        <select id="continentSelect" class="facet-select" aria-label="所属大洲">
+          <option value="">全球四大洲</option>
+          <option value="北美">北美（美/加）</option>
+          <option value="欧洲">欧洲（德/英/荷/奥）</option>
+          <option value="东亚">东亚（港/台/日汉刻）</option>
+          <option value="大洋洲">大洋洲（澳）</option>
+          <option value="国际开放库">国际开放库（IA）</option>
+        </select>
+      </div>
+      <div class="facet-group">
+        <div class="facet-title">跨馆稀见度 / 质量分级</div>
+        <select id="raritySelect" class="facet-select" style="margin-bottom:8px" aria-label="跨馆稀见度">
+          <option value="">全部稀见度</option>
+          <option value="unique_single_copy">单馆孤见 (1 馆 1 本)</option>
+          <option value="rare_1_2_libs">稀见传本 (1–2 馆)</option>
+          <option value="common_3plus_libs">跨馆多藏 (≥3 馆)</option>
+        </select>
+        <select id="tierSelect" class="facet-select" aria-label="质量分级">
+          <option value="">全部质量等级 (S / A)</option>
+          <option value="S">S 级（开放全文书影 + 高完整度）</option>
+          <option value="A">A 级（高完整度目录）</option>
+        </select>
+      </div>
+      <div class="facet-group">
+        <div class="facet-title">按收藏机构筛选（点击切换）</div>
+        <div class="lib-bar-list" id="libBarList"></div>
+      </div>
+    </aside>
+
+    <section aria-label="作品聚合检索结果">
+      <div class="results-header">
+        <div class="results-count" id="resultsCount">正在加载典藏目录...</div>
+        <div class="sort-wrap">
+          <label for="sortSelect">排序</label>
+          <select id="sortSelect" class="facet-select" style="width:auto;height:34px">
+            <option value="featured">综合推荐（专题/多馆/书影优先）</option>
+            <option value="earliest">刊刻年代从早到晚</option>
+            <option value="editions">跨馆存世版本最多</option>
+            <option value="title">按规范书名排序</option>
+          </select>
+        </div>
+      </div>
+      <div class="works-grid" id="worksGrid"></div>
+      <nav class="pagination" aria-label="分页导航">
+        <button type="button" class="page-btn" id="prevBtn">上一页</button>
+        <span class="page-info" id="pageInfo">第 1 / 1 页</span>
+        <button type="button" class="page-btn" id="nextBtn">下一页</button>
+      </nav>
+    </section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-title" id="drawerTitle">作品详情</div>
+          <div class="work-author" id="drawerSub"></div>
+        </div>
+        <button type="button" class="drawer-close" id="drawerClose" aria-label="关闭详情">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let ALL_WORKS = [];
+    const state = {
+      q: "", src: "", cont: "", era: "", tier: "", rar: "",
+      rare: false, wb: false, img: false, exp: false, multi: false,
+      sort: "featured", page: 1, pageSize: 24, totalPages: 1,
+    };
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+    async function init() {
+      const res = await fetch("./data/catalog.json");
+      const data = await res.json();
+      ALL_WORKS = data.works.map(w => {
+        const blob = [w.t, w.a, w.rtags, w.wtags, ...w.h.flatMap(x => [x.orig, x.zh, x.auth, x.call, x.inst])].join(" ").toLowerCase();
+        return { ...w, _s: blob };
+      });
+
+      const k = data.kpis;
+      $("kpiWorks").textContent = k.works_count.toLocaleString();
+      $("kpiHoldings").textContent = k.holdings_count.toLocaleString();
+      $("kpiLibs").textContent = k.active_libraries;
+      $("kpiImg").textContent = k.full_image_holdings.toLocaleString();
+      $("kpiRare").textContent = k.rare_disease_holdings.toLocaleString();
+      $("kpiWenbing").textContent = k.wenbing_holdings.toLocaleString();
+      $("kpiExp").textContent = k.exp300_count.toLocaleString();
+
+      const maxCnt = Math.max(...data.libraries.map(l => l.count), 1);
+      $("libBarList").innerHTML = data.libraries.map(l => `
+        <div class="lib-bar-item" data-src="${l.code}" title="${esc(l.name)} (${l.count} 部)">
+          <div class="lib-bar-head"><span class="lib-bar-name">${esc(l.name)}</span><span class="lib-bar-num">${l.count}</span></div>
+          <div class="lib-bar-track"><div class="lib-bar-fill" style="width:${Math.max(4, Math.round(l.count / maxCnt * 100))}%"></div></div>
+        </div>
+      `).join("");
+      $("libBarList").querySelectorAll(".lib-bar-item").forEach(el => {
+        el.addEventListener("click", () => {
+          state.src = (state.src === el.dataset.src) ? "" : el.dataset.src;
+          state.page = 1;
+          $("libBarList").querySelectorAll(".lib-bar-item").forEach(x => x.classList.toggle("selected", x.dataset.src === state.src));
+          render();
+        });
+      });
+      render();
+    }
+
+    function render() {
+      const ql = state.q.toLowerCase();
+      let list = ALL_WORKS.filter(w => {
+        if (ql && !w._s.includes(ql)) return false;
+        if (state.src && !w.srcs.includes(state.src)) return false;
+        if (state.cont && !w.conts.includes(state.cont)) return false;
+        if (state.tier && !w.tiers.includes(state.tier)) return false;
+        if (state.rar && w.rar !== state.rar) return false;
+        if (state.rare && !w.rd) return false;
+        if (state.wb && !w.wb) return false;
+        if (state.img && !w.img) return false;
+        if (state.exp && !w.exp) return false;
+        if (state.multi && w.ec < 2) return false;
+        if (state.era === "song_yuan" && !(w.y !== null && w.y <= 1367)) return false;
+        if (state.era === "ming" && !(w.y !== null && w.y >= 1368 && w.y <= 1644)) return false;
+        if (state.era === "early_qing" && !(w.y !== null && w.y >= 1645 && w.y <= 1795)) return false;
+        if (state.era === "late_qing" && !(w.y !== null && w.y >= 1796 && w.y <= 1911)) return false;
+        if (state.era === "undated" && w.y !== null) return false;
+        return true;
+      });
+
+      if (state.sort === "earliest") list.sort((a, b) => (a.y ?? 9999) - (b.y ?? 9999) || b.ec - a.ec);
+      else if (state.sort === "editions") list.sort((a, b) => b.lc - a.lc || b.ec - a.ec || (a.y ?? 9999) - (b.y ?? 9999));
+      else if (state.sort === "title") list.sort((a, b) => a.t.localeCompare(b.t, "zh"));
+
+      state.totalPages = Math.max(1, Math.ceil(list.length / state.pageSize));
+      if (state.page > state.totalPages) state.page = 1;
+      const start = (state.page - 1) * state.pageSize;
+      const slice = list.slice(start, start + state.pageSize);
+
+      $("resultsCount").innerHTML = `共检索到 <strong>${list.length.toLocaleString()}</strong> 部规范作品（已按作品主条目聚合）`;
+      $("pageInfo").textContent = `第 ${state.page} / ${state.totalPages} 页`;
+      $("prevBtn").disabled = state.page <= 1;
+      $("nextBtn").disabled = state.page >= state.totalPages;
+
+      if (!slice.length) {
+        $("worksGrid").innerHTML = `<div class="empty-state">当前筛选条件下暂无匹配古籍，请放宽条件或点击「重置筛选」。</div>`;
+        return;
+      }
+
+      $("worksGrid").innerHTML = slice.map(w => `
+        <article class="work-card" tabindex="0" data-id="${w.id}">
+          <div class="work-top">
+            <div><h2 class="work-title">${esc(w.t)}</h2><div class="work-author">${esc(w.a)}</div></div>
+            <div class="edition-counter ${w.ec >= 2 ? 'multi' : ''}">${w.lc} 馆 · ${w.ec} 版本</div>
+          </div>
+          <div class="badge-row">
+            <span class="badge badge-year">${w.y ? '最早 ' + w.y + ' 年' : '未纪年古本'}</span>
+            <span class="badge badge-tier">${w.bt} 级</span>
+            ${w.img ? '<span class="badge badge-img">开放全文书影</span>' : ''}
+            ${w.rd ? `<span class="badge badge-rare">奇症怪病${w.rtags ? ' · ' + esc(w.rtags.split(';')[0]) : ''}</span>` : ''}
+            ${w.wb ? `<span class="badge badge-wenbing">温病专题${w.wtags ? ' · ' + esc(w.wtags.split(';')[0]) : ''}</span>` : ''}
+            ${w.exp ? '<span class="badge badge-exp">300 本主实验</span>' : ''}
+          </div>
+          <div class="work-insts">
+            <span class="inst-text">${esc(w.insts.slice(0, 3).join(' · '))}${w.insts.length > 3 ? ' 等' : ''}</span>
+            <span class="card-cta">查看全部版本 →</span>
+          </div>
+        </article>
+      `).join("");
+
+      $("worksGrid").querySelectorAll(".work-card").forEach(card => {
+        const open = () => openDetail(Number(card.dataset.id));
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      });
+    }
+
+    function openDetail(wid) {
+      const w = ALL_WORKS.find(x => x.id === wid);
+      if (!w) return;
+      $("drawerBackdrop").classList.add("open");
+      $("drawerTitle").textContent = w.t;
+      $("drawerSub").textContent = `著者：${w.a} ｜ 全球 ${w.lc} 馆共藏 ${w.ec} 个版本${w.y ? ' ｜ 最早刊刻 ' + w.y + ' 年' : ''}`;
+      $("drawerBody").innerHTML = w.h.map((h, i) => `
+        <div class="holding-card">
+          <div class="holding-inst">#${i + 1} ${esc(h.inst)} <span style="font-weight:400;color:var(--ink-muted)">(${esc(h.ctry)}${h.sub ? ' · ' + esc(h.sub) : ''})</span></div>
+          <div class="holding-orig">${esc(h.orig)}</div>
+          <div class="badge-row" style="margin-bottom:10px">
+            <span class="badge badge-tier">${h.tier} 级 · 完整度 ${h.comp}%</span>
+            ${h.img ? '<span class="badge badge-img">开放全文书影</span>' : ''}
+            ${h.ocr ? '<span class="badge badge-img">开放 OCR</span>' : ''}
+            ${h.rt ? `<span class="badge badge-rare">${esc(h.rt)} · ${esc(h.rtags)}</span>` : ''}
+            ${h.wt ? `<span class="badge badge-wenbing">温病 · ${esc(h.wtags)}</span>` : ''}
+            ${h.exp ? `<span class="badge badge-exp">实验分层: ${esc(h.exp)}</span>` : ''}
+          </div>
+          <div class="meta-kv">
+            <div><strong>刊刻年代：</strong>${esc(h.date || (h.yr ? String(h.yr) : '未详'))}</div>
+            <div><strong>版本形态：</strong>${esc(h.vtype || '古籍善本')}</div>
+            <div><strong>索书号：</strong>${esc(h.call || '—')}</div>
+            <div><strong>著者著录：</strong>${esc(h.auth || '—')}</div>
+          </div>
+          <div class="holding-links">
+            ${h.url ? `<a class="link-btn ${h.img ? 'iiif' : ''}" href="${esc(h.url)}" target="_blank" rel="noopener">${h.img ? '高清书影 / 原馆全书页 ↗' : '原馆馆藏页 ↗'}</a>` : ''}
+            ${h.img && h.iiif ? `<button type="button" class="link-btn" data-copy="${esc(h.iiif)}">复制 IIIF 链接</button>` : ''}
+            ${h.ocr_url ? `<a class="link-btn" href="${esc(h.ocr_url)}" target="_blank" rel="noopener">OCR 全文 ↗</a>` : ''}
+          </div>
+        </div>
+      `).join("");
+      $("drawerBody").querySelectorAll("[data-copy]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.copy); const o = btn.textContent; btn.textContent = "已复制"; setTimeout(() => btn.textContent = o, 1400); } catch (_) {}
+        });
+      });
+    }
+
+    function clearPresets() {
+      state.rare = false; state.wb = false; state.img = false; state.exp = false; state.multi = false;
+      if (state.era === "ming") { state.era = ""; $("eraSelect").value = ""; }
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active", "active-seal", "active-indigo"));
+    }
+    document.querySelectorAll(".chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        clearPresets();
+        const p = chip.dataset.preset;
+        if (p === "exp300") { state.exp = true; chip.classList.add("active"); }
+        else if (p === "rare") { state.rare = true; chip.classList.add("active-seal"); }
+        else if (p === "wenbing") { state.wb = true; chip.classList.add("active-indigo"); }
+        else if (p === "img") { state.img = true; chip.classList.add("active"); }
+        else if (p === "multi") { state.multi = true; chip.classList.add("active"); }
+        else if (p === "ming") { state.era = "ming"; $("eraSelect").value = "ming"; chip.classList.add("active"); }
+        else { chip.classList.add("active"); }
+        state.page = 1; render();
+      });
+    });
+
+    $("searchForm").addEventListener("submit", e => { e.preventDefault(); state.q = $("qInput").value.trim(); state.page = 1; render(); });
+    $("eraSelect").addEventListener("change", e => { state.era = e.target.value; state.page = 1; render(); });
+    $("continentSelect").addEventListener("change", e => { state.cont = e.target.value; state.page = 1; render(); });
+    $("raritySelect").addEventListener("change", e => { state.rar = e.target.value; state.page = 1; render(); });
+    $("tierSelect").addEventListener("change", e => { state.tier = e.target.value; state.page = 1; render(); });
+    $("sortSelect").addEventListener("change", e => { state.sort = e.target.value; state.page = 1; render(); });
+    $("prevBtn").addEventListener("click", () => { if (state.page > 1) { state.page--; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
+    $("nextBtn").addEventListener("click", () => { if (state.page < state.totalPages) { state.page++; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } });
+    $("resetBtn").addEventListener("click", () => {
+      state.q = ""; state.src = ""; state.cont = ""; state.era = ""; state.tier = ""; state.rar = "";
+      $("qInput").value = ""; $("eraSelect").value = ""; $("continentSelect").value = ""; $("raritySelect").value = ""; $("tierSelect").value = "";
+      clearPresets(); document.querySelector('.chip[data-preset="all"]').classList.add("active");
+      $("libBarList").querySelectorAll(".lib-bar-item").forEach(x => x.classList.remove("selected"));
+      state.page = 1; render();
+    });
+    $("drawerClose").addEventListener("click", () => $("drawerBackdrop").classList.remove("open"));
+    $("drawerBackdrop").addEventListener("click", e => { if (e.target === $("drawerBackdrop")) $("drawerBackdrop").classList.remove("open"); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") $("drawerBackdrop").classList.remove("open"); });
+
+    init();
+  </script>
+</body>
+</html>
